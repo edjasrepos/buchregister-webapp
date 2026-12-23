@@ -1,0 +1,164 @@
+:root { --grund: #faf8f4; --text: #2a2420; --akzent: #3b2f24; --gold: #c9a227; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--grund); color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+header { display: flex; align-items: baseline; gap: 12px; padding: 14px 16px; background: var(--akzent); color: #fff; }
+header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+#version { font-size: 13px; opacity: .75; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+#neueVersion { position: fixed; top: 0; left: 0; right: 0; z-index: 50; border: 0; padding: 12px 16px;
+  font: inherit; font-size: 15px; background: var(--gold); color: #000; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+[hidden] { display: none !important; }
+h2 { margin: 4px 0 8px; font-size: 21px; }
+h3 { margin: 26px 0 4px; font-size: 18px; }
+button { font: inherit; min-height: 44px; padding: 8px 16px; border: 1px solid var(--akzent); border-radius: 8px; background: #fff; color: var(--akzent); }
+button:disabled { opacity: .5; }
+button.haupt { background: var(--akzent); color: #fff; }
+button.neben { margin-top: 10px; border-color: #a33; color: #a33; }
+#leiste { position: sticky; top: 0; z-index: 10; background: var(--grund); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+/* Reiter unten, gut mit dem Daumen erreichbar */
+body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+#reiter { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; padding-bottom: env(safe-area-inset-bottom); background: var(--akzent); box-shadow: 0 -2px 6px rgba(0,0,0,.2); }
+#reiter button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 2px; border: 0; border-top: 4px solid transparent; border-radius: 0; background: transparent; color: #fff; }
+#reiter svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#reiter svg.gross { width: 38px; height: 38px; stroke-width: 1.5; }
+#reiter [aria-current] { border-top-color: var(--gold); }
+#ort { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; }
+#ort h2 { margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#zurueckOben { min-height: 40px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
+label { display: block; margin: 12px 0 4px; font-size: 15px; }
+input, select { width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; color: inherit; background: #fff; border: 1px solid #8a7d70; border-radius: 8px; }
+.klein, .stand { margin: 0; font-size: 15px; color: #5d5249; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.warnung { margin: 0 0 16px; padding: 10px 12px; border-left: 4px solid var(--gold); background: #fff3cd; }
+#offline { max-width: 760px; margin: 0 auto; padding: 48px 16px; text-align: center; }
+#testErgebnis { padding: 0; list-style: none; }
+#testErgebnis li { margin: 8px 0; padding: 8px 12px; border-left: 4px solid #8a7d70; background: #fff; }
+#testErgebnis .gut { border-color: #2e7d32; }
+#testErgebnis .schlecht { border-color: #a33; }
+textarea { width: 100%; padding: 8px 10px; font: inherit; color: inherit; background: #fff; border: 1px solid #8a7d70; border-radius: 8px; }
+label.haken { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+label.haken input { width: 22px; min-height: 22px; }
+ul.fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+ul.fotos img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; }
+ul.fotos button { width: 100%; margin-top: 4px; padding: 6px 2px; font-size: 14px; }
+#hinweise, #aendernHinweise { margin: 12px 0 0; padding: 0; list-style: none; }
+#hinweise li, #aendernHinweise li { margin: 6px 0; padding: 8px 12px; border-left: 4px solid var(--gold); background: #fff3cd; }
+.knoepfe .neben { margin-top: 0; }
+#dublette { margin-top: 28px; padding: 4px 14px 16px; border: 2px solid var(--gold); border-radius: 8px; background: #fffaf0; }
+#dublette h3 { margin-top: 12px; outline: 0; }
+#dubListe { margin: 0; padding: 0; list-style: none; }
+#dubListe li { margin: 10px 0; padding: 8px 12px; border-left: 4px solid #8a7d70; background: #fff; }
+#dubListe p { margin: 0; }
+#dublette .knoepfe { margin-top: 16px; }
+.liste { margin: 12px 0 0; padding: 0; list-style: none; }
+#buecher { margin-top: 20px; }
+#buchSucheTeil { scroll-margin-top: 52px; }
+#start.sucht { min-height: calc(100vh + 220px); } /* auch bei wenigen Treffern Platz zum Hochrücken */
+#buecher li, #buchAuflagenListe li { margin: 10px 0; }
+button.buch { display: block; width: 100%; padding: 10px 14px; text-align: left; border-color: #b9ab9a; }
+button.buch strong, button.buch span { display: block; overflow-wrap: anywhere; }
+button.buch span { font-size: 15px; color: #5d5249; }
+button.buch .fehlt { color: #7a4b00; font-weight: 600; }
+#buchTitel { overflow-wrap: anywhere; }
+#buchAngaben { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 16px 0 0; }
+#buchAngaben dt { color: #5d5249; }
+#buchAngaben dd { margin: 0; overflow-wrap: anywhere; }
+#buchKnoepfe { margin-top: 12px; }
+.klapp { flex: 0 0 14px; }
+#gespeichertIvz { margin-bottom: 12px; }
+#weiterIvz { display: block; margin-top: 12px; text-align: left; }
+#ivzWarnung { position: sticky; top: 52px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 0; }
+.gruppe { margin: 20px 0 6px; padding: 8px 0; border-bottom: 2px solid var(--akzent); }
+.werkzeug { display: flex; gap: 6px; margin-top: 6px; }
+.werkzeug button { padding-left: 13px; padding-right: 13px; }
+.werkzeug .neben { margin-top: 0; }
+.eintrag { border-bottom: 1px solid #e2dacf; }
+.eintrag.e2 { padding-left: 16px; } .eintrag.e3 { padding-left: 32px; } .eintrag.e4 { padding-left: 48px; } .eintrag.e5 { padding-left: 60px; } .eintrag.e6 { padding-left: 72px; } .eintrag.e7 { padding-left: 84px; }
+.eintrag.e1 .text { font-weight: 600; }
+.eintrag.pruefen { background: #fff3cd; }
+button.zeile, div.zeile { display: flex; gap: 8px; width: 100%; padding: 8px 4px; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; font-size: 16px; }
+.zeile .nr:empty, .zeile .seite:empty { display: none; }
+.zeile .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.zeile .seite { font-variant-numeric: tabular-nums; }
+.hinweis { margin: 0; padding: 0 4px 8px; font-size: 14px; color: #7a4b00; }
+.bearbeiten { padding: 4px 10px 14px; margin: 6px 0; border: 2px solid var(--gold); border-radius: 8px; background: #fff; }
+.bearbeiten .knoepfe { margin-top: 14px; }
+a { color: var(--akzent); }
+#filter { margin: 10px 0; }
+#filter summary { min-height: 44px; padding: 10px 0; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#suchStand { margin-top: 10px; }
+#treffer > li { margin: 14px 0 26px; }
+#treffer .fund { display: flex; gap: 10px; flex: 1; min-width: 0; padding: 8px 4px; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; font-size: 16px; }
+.fund .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fund small { display: block; font-size: 14px; color: #5d5249; }
+.fund .seite { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#treffer .mehr { margin-top: 8px; }
+mark { background: #ffe58a; color: inherit; border-radius: 2px; }
+.eintrag.ziel { background: #fff3cd; }
+#suchArt { display: grid; grid-template-columns: 3fr 2fr; }
+#suchArt button { padding: 8px 4px; }
+#suchArt button:first-child { border-radius: 8px 0 0 8px; }
+#suchArt button:last-child { border-left: 0; border-radius: 0 8px 8px 0; }
+#suchArt [aria-pressed="true"] { background: var(--akzent); color: #fff; font-weight: 600; }
+#sinnTeil .klein { margin-top: 6px; }
+#sinnTeil .knoepfe { margin-top: 12px; }
+.fund .grund { display: block; margin-top: 2px; font-size: 15px; font-style: italic; }
+#buchAendernTeil { margin-top: 16px; }
+#buchHinweis:empty { display: none; }
+#loeschTeil { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e2dacf; }
+#tabelleTeil { margin-top: 32px; }
+#kopiert:empty, #tabelleStand:empty { display: none; }
+#trefferKnoepfe { margin: 8px 0; }
+#tabelleStand { margin-top: 8px; }
+.fundZeile { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #e2dacf; }
+button.merk { flex: none; width: 44px; height: 44px; padding: 0; border-color: #b9a994; font-size: 22px; line-height: 1; }
+.merk[aria-pressed="true"] { background: var(--akzent); color: #fff; }
+.eintrag.wahl { display: flex; align-items: center; gap: 4px; }
+.eintrag.wahl .zeile { flex: 1; min-width: 0; }
+#lesFehler { color: #a33; }
+#lesFehler:empty { display: none; }
+#lesListen details { margin-top: 16px; }
+#lesListen summary { padding: 10px 12px; border: 1px solid #b9a994; border-radius: 8px; background: #fff; font-weight: 600; overflow-wrap: anywhere; }
+#lesListen summary small { display: block; font-size: 14px; font-weight: 400; color: #5d5249; }
+.lesZeile { display: flex; align-items: flex-start; border-bottom: 1px solid #e2dacf; }
+.lesHaken { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; margin: 0; }
+.lesHaken input { width: 24px; height: 24px; margin: 0; }
+button.lesText { flex: 1; min-width: 0; padding: 10px 4px; border: 0; background: transparent; color: inherit; text-align: left; font-size: 16px; overflow-wrap: anywhere; }
+.lesText small { display: block; font-size: 14px; color: #5d5249; }
+.lesText .grund { display: block; margin-top: 2px; font-size: 15px; font-style: italic; }
+.gelesen .lesText > span:first-child { text-decoration: line-through; color: #5d5249; }
+button.lesWeg { flex: none; width: 44px; height: 48px; padding: 0; border: 0; background: transparent; color: #5d5249; font-size: 22px; }
+/* ganze Verzeichnisse in der Buchansicht zum Einklappen */
+.falte { border-bottom: 1px solid #b9a994; }
+.falte > summary { min-height: 44px; padding: 12px 4px; }
+.falte > summary h3 { display: inline; margin: 0; }
+.falte > summary .stand { display: block; margin: 2px 0 0; font-weight: 400; }
+#buchStellen details, #buchVerz .falte details { border-bottom: 1px solid #e2dacf; }
+#buchStellen summary, #buchVerz .falte details summary { min-height: 44px; padding: 10px 4px; font-weight: 600; }
+#buchStellen summary small, #buchVerz .falte details summary small { font-weight: 400; color: #5d5249; }
+.stelle { display: flex; gap: 10px; padding: 8px 4px 8px 20px; border-top: 1px solid #e2dacf; font-size: 16px; }
+button.stelle { width: 100%; border-width: 1px 0 0; border-color: #e2dacf; border-radius: 0; background: transparent; color: inherit; text-align: left; }
+.stelle .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.stelle small { display: block; font-size: 14px; color: #5d5249; }
+.stelle .seite { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#buchVerz .stelle .seite { white-space: normal; max-width: 50%; text-align: right; }
+#buchVerz .stelle.e2 { padding-left: 40px; }
+#buchVerz .stelle.e3, #buchVerz .stelle.e4 { padding-left: 60px; }
+.stelle.ziel { background: #fff3cd; }
+.verweis { min-height: 44px; padding: 4px 10px; font-size: 15px; }
+#buchRegKnoepfe { margin: 12px 0; }
+#regTeil, #verzTeil { margin: 12px 0; }
+#zuEbooks { margin-top: 28px; }
+#frakturHinweis { margin-top: 10px; }
+.ebook { margin: 12px 0; padding: 10px 14px; border-left: 4px solid #8a7d70; background: #fff; overflow-wrap: anywhere; }
+.ebook.gut { border-color: #2e7d32; }
+.ebook.gelb { border-color: var(--gold); }
+.ebook p { margin: 4px 0; }
+.ebook .fehlt { color: #7a4b00; }
+.ebook a { display: inline-block; padding: 10px 0; }
+.ebook button { display: block; }
+ul.fotos .textseite { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; padding: 6px; font-size: 11px; line-height: 1.3; background: #fff; border-radius: 6px; overflow-wrap: anywhere; }
+.eintrag.gleich { border-left: 4px solid #2e7d32; }
+.seitenbild { height: 240px; margin: 10px 0; overflow: auto; border: 1px solid #8a7d70; border-radius: 6px; background: #fff; }
+.seitenbild img { display: block; width: 170%; max-width: none; }

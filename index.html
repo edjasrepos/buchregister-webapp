@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3b2f24">
+<title>Buchregister</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Buchregister</h1>
+  <span id="version">Version 2.5</span>
+</header>
+<div id="leiste">
+  <div id="ort">
+    <button type="button" id="zurueckOben">‹ Zurück</button>
+    <h2 id="ortName"></h2>
+  </div>
+</div>
+<div id="offline" role="alert" hidden>
+  <h2>Kein Internet</h2>
+  <p>Das Buchregister braucht eine Verbindung. Sobald das Netz wieder da ist, geht es von selbst weiter.</p>
+</div>
+<main id="inhalt" hidden>
+  <p id="patWarnung" class="warnung" role="status" hidden></p>
+  <p id="ablageWarnung" class="warnung" role="status" hidden></p>
+  <section id="start">
+    <div id="einrichten" hidden>
+      <p>Zum Einrichten fehlen noch Schlüssel. Sie bleiben nur in diesem Browser.</p>
+      <button type="button" id="jetztEinrichten" class="haupt">Jetzt einrichten</button>
+    </div>
+    <button type="button" id="neuesBuch" class="haupt" hidden>Neues Buch erfassen</button>
+    <button type="button" id="weiterIvz" class="haupt" hidden></button>
+    <p id="gespeichert" role="status" hidden></p>
+    <button type="button" id="gespeichertIvz" class="haupt" hidden>Inhaltsverzeichnis aufnehmen</button>
+    <p id="bestandStand" role="status" hidden></p>
+    <button type="button" id="neuLaden" hidden>Erneut laden</button>
+    <div id="buchSucheTeil" role="search" hidden>
+      <label for="buchSuche">Buch suchen</label>
+      <input type="search" id="buchSuche" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Titel, Autor, Standort oder Jahr">
+      <p id="buchSucheStand" class="stand" role="status"></p>
+    </div>
+    <ul id="buecher" class="liste" aria-label="Alle Bücher"></ul>
+    <div id="tabelleTeil" hidden>
+      <button type="button" id="tabelle">Bücherliste als Tabelle speichern</button>
+      <p id="tabelleStand" class="stand" role="status"></p>
+    </div>
+  </section>
+  <section id="suche" role="search" hidden>
+    <div id="suchArt" role="group" aria-label="Art der Suche">
+      <button type="button" id="artWort" aria-pressed="true">Stichwort/Bibelstelle</button>
+      <button type="button" id="artSinn" aria-pressed="false">Sinnsuche</button>
+    </div>
+    <div id="wortTeil">
+    <label for="suchText">Suchen nach Stichwort oder Bibelstelle</label>
+    <input type="search" id="suchText" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="z. B. Taufe oder Joh 3,5">
+    </div>
+    <div id="sinnTeil" hidden>
+      <label for="sinnText">Frage oder Thema</label>
+      <textarea id="sinnText" rows="2" maxlength="500" autocomplete="off" placeholder="z. B. Wie werde ich gerettet?"></textarea>
+      <p class="klein">Gemini sucht in Inhaltsverzeichnissen und Buchangaben (Titel, Autor, Notiz …), was zum Sinn deiner Frage passt, auch bei Büchern ohne Inhaltsverzeichnis. Jede Frage ist eine Gemini-Anfrage.</p>
+      <div class="knoepfe"><button type="button" id="sinnFragen" class="haupt">Fragen</button><button type="button" id="sinnAbbrechen" hidden>Abbrechen</button></div>
+    </div>
+    <details id="filter">
+      <summary id="filterKopf">Filter</summary>
+      <label for="fAutor">Autor</label><select id="fAutor"></select>
+      <div class="zwei">
+        <div><label for="fVon">Jahr von</label><input id="fVon" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        <div><label for="fBis">Jahr bis</label><input id="fBis" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      </div>
+      <div id="fOrtTeil"><label for="fOrt">Standort</label><select id="fOrt"></select></div>
+    </details>
+    <button type="button" id="sucheLeeren" hidden>Suche leeren</button>
+    <p id="suchStand" class="stand" role="status"></p>
+    <div class="knoepfe" id="trefferKnoepfe" hidden>
+      <button type="button" id="alleMerken"></button>
+      <button type="button" id="kopieren">Fundstellen kopieren</button>
+    </div>
+    <p id="kopiert" class="stand" role="status"></p>
+    <ul id="treffer" class="liste" aria-label="Treffer"></ul>
+  </section>
+  <section id="erfassen" hidden>
+    <div id="fotoTeil">
+      <p class="klein">Titelblatt und Impressum fotografieren (oft die Rückseite des Titelblatts). Bei einem Nachdruck auch das alte Titelblatt. Das Inhaltsverzeichnis kommt später.</p>
+      <div class="knoepfe">
+        <button type="button" id="kamera" class="haupt">Foto aufnehmen</button>
+        <button type="button" id="galerie">Aus Galerie</button>
+      </div>
+      <input type="file" id="kameraDatei" accept="image/*" capture="environment" hidden>
+      <input type="file" id="galerieDatei" accept="image/*" multiple hidden>
+      <ul id="fotos" class="fotos" aria-label="Aufgenommene Fotos"></ul>
+      <div class="knoepfe">
+        <button type="button" id="auslesen" class="haupt" hidden>Angaben auslesen</button>
+        <button type="button" id="abbrechen" hidden>Abbrechen</button>
+      </div>
+      <p id="fotoMeldung" role="status"></p>
+      <button type="button" id="zuEbooks">eBook-Dateien ansehen</button>
+    </div>
+    <div id="pruefTeil" hidden>
+      <p class="klein">Von Gemini gelesen. Bitte prüfen, korrigieren und den Standort eintragen. Die Fotos sind schon verworfen.</p>
+      <ul id="hinweise"></ul>
+      <div id="felder">
+        <label for="f_titel">Titel</label>
+        <input type="text" id="f_titel" autocomplete="off">
+        <label for="f_untertitel">Untertitel</label>
+        <input type="text" id="f_untertitel" autocomplete="off">
+        <label for="f_autor">Autor</label>
+        <input type="text" id="f_autor" autocomplete="off">
+        <label for="f_auflage">Auflage (wie gedruckt)</label>
+        <input type="text" id="f_auflage" autocomplete="off">
+        <label for="f_auflage_nr">Auflage Nr.</label>
+        <input type="text" id="f_auflage_nr" autocomplete="off" inputmode="numeric">
+        <label for="f_jahr">Jahr</label>
+        <input type="text" id="f_jahr" autocomplete="off" inputmode="numeric">
+        <label for="f_verlag">Verlag</label>
+        <input type="text" id="f_verlag" autocomplete="off">
+        <label for="f_isbn">ISBN</label>
+        <input type="text" id="f_isbn" autocomplete="off">
+        <label for="f_sprache">Sprache (Kürzel, z. B. de)</label>
+        <input type="text" id="f_sprache" autocomplete="off">
+        <label class="haken"><input type="checkbox" id="f_fraktur"> In Fraktur gesetzt</label>
+        <label for="f_standort">Standort</label>
+        <input type="text" id="f_standort" autocomplete="off" placeholder="z. B. Regal B3">
+        <label for="f_exemplare">Exemplare</label>
+        <input type="text" id="f_exemplare" inputmode="numeric" autocomplete="off">
+        <label for="f_notiz">Notiz</label>
+        <textarea id="f_notiz" rows="4"></textarea>
+      </div>
+      <div id="dublette" role="alertdialog" aria-labelledby="dubTitel" hidden>
+        <h3 id="dubTitel" tabindex="-1"></h3>
+        <p id="dubText"></p>
+        <ul id="dubListe"></ul>
+        <div class="knoepfe">
+          <button type="button" id="dubAuflage" class="haupt">Als neue Auflage speichern</button>
+          <button type="button" id="dubEigen">Als eigenes Buch speichern</button>
+          <button type="button" id="dubZurueck">Zurück zu den Angaben</button>
+        </div>
+      </div>
+      <div class="knoepfe" id="speicherKnoepfe">
+        <button type="button" id="buchSpeichern" class="haupt">Buch speichern</button>
+        <button type="button" id="verwerfen" class="neben">Verwerfen</button>
+      </div>
+      <p id="buchMeldung" role="status"></p>
+    </div>
+  </section>
+  <section id="ebooks" hidden>
+    <p class="klein">PDF, EPUB, Markdown oder TXT wählen. Die Dateien bleiben auf diesem Gerät. Beim Einlesen gehen nur der Dateiname und einzelne Seiten an Gemini: Titelblatt, Impressum und Verzeichnisse, bei Scans auch kleine Bilder der ersten und letzten Seiten. Hat das Buch kein Verzeichnis, gehen auf deinen Knopfdruck auch einzelne Zeilen oder alle Seitenbilder dorthin. Vor dem Speichern prüfst du alles.</p>
+    <p class="klein" id="frakturHinweis">Gotische Schrift/Fraktur? Bitte die Datei zuerst mit dem Fraktur-Konverter umwandeln und dann <b>gesamt.md</b> hier auswählen. <a href="https://github.com/edjasrepos/fraktur-konverter" target="_blank" rel="noopener noreferrer">Fraktur-Konverter auf GitHub</a> (nur am PC, bei GitHub angemeldet).</p>
+    <div class="knoepfe">
+      <button type="button" id="ebookWaehlen" class="haupt">Dateien wählen</button>
+      <button type="button" id="ebookAlle" hidden>Alle einlesen</button>
+      <button type="button" id="ebookHalt" hidden>Anhalten</button>
+      <button type="button" id="ebookGruen" class="haupt" hidden>Alle grünen speichern</button>
+      <button type="button" id="ebookLeeren" hidden>Liste leeren</button>
+    </div>
+    <input type="file" id="ebookDatei" accept=".pdf,.epub,.md,.txt,application/pdf,application/epub+zip,text/markdown,text/plain" multiple hidden>
+    <p id="ebookStand" class="stand" role="status"></p>
+    <p id="stapelStand" class="stand" role="status"></p>
+    <ul id="ebookListe" class="liste" aria-label="Gewählte Dateien"></ul>
+  </section>
+  <section id="leseliste" hidden>
+    <p id="lesStand" class="stand" role="status"></p>
+    <p id="lesFehler" role="alert"></p>
+    <div id="lesListen"></div>
+  </section>
+  <section id="buch" hidden>
+    <p id="buchFehlt" class="stand"></p>
+    <div id="buchTeil" hidden>
+      <p id="buchHinweis" class="stand" role="status"></p>
+      <h2 id="buchTitel"></h2>
+      <p id="buchUntertitel" class="stand"></p>
+      <dl id="buchAngaben"></dl>
+      <div class="knoepfe" id="buchAendernTeil"><button type="button" id="buchAendern"></button><button type="button" id="buchMerken" class="merkText"></button></div>
+      <div id="buchAuflagen" hidden>
+        <h3>Andere Auflagen</h3>
+        <ul id="buchAuflagenListe" class="liste"></ul>
+      </div>
+      <div id="buchBaende" hidden>
+        <h3>Weitere Bände</h3>
+        <p id="buchBaendeStand" class="klein"></p>
+        <ul id="buchBaendeListe" class="liste"></ul>
+      </div>
+      <details id="buchIvzTeil" class="falte">
+      <summary><h3>Inhaltsverzeichnis</h3><span id="buchIvzStand" class="stand"></span></summary>
+      <div class="knoepfe" id="buchKnoepfe">
+        <button type="button" id="buchIvz"></button>
+        <button type="button" id="buchKlappen"></button>
+        <button type="button" id="buchWaehlen"></button>
+      </div>
+      <ul id="buchEintraege" class="liste"></ul>
+      </details>
+      <details id="buchStellenTeil" class="falte" hidden>
+        <summary><h3>Bibelstellenregister</h3><span id="buchStellenStand" class="stand"></span></summary>
+        <div class="knoepfe" id="buchRegKnoepfe"><button type="button" id="buchReg"></button></div>
+        <div id="buchStellen"></div>
+      </details>
+      <div id="buchVerz"></div>
+      <p id="buchVerzStand" class="stand" hidden></p>
+      <div id="buchVerzNeuTeil" hidden>
+        <h3>Weiteres Verzeichnis</h3>
+        <p class="klein">Hat das Buch hinten ein Verzeichnis der Stichwörter, Personen, Orte oder Bibelstellen? Die Art erkennt die App von der ersten Seite.</p>
+        <div class="knoepfe"><button type="button" id="buchVerzNeu">Verzeichnis aufnehmen</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="aendern" hidden>
+    <p id="aendernBuch" class="stand"></p>
+    <div id="aendernTeil" hidden>
+      <div id="aendernFelder"></div>
+      <div id="bandTeil">
+        <h3>Mehrere Bände</h3>
+        <p class="klein">Gehört das Buch zu einem Werk in mehreren Bänden, verbinde es hier mit einem anderen Band. Jeder Band bleibt ein eigenes Buch.</p>
+        <label for="b_mit">Gehört zusammen mit</label>
+        <select id="b_mit"></select>
+        <p class="klein" id="bandMehr">Einen weiteren Band verbinden: Das andere Buch öffnen und dort eines dieser Bücher wählen.</p>
+        <label for="b_band">Band Nr.</label>
+        <input type="text" id="b_band" inputmode="numeric" autocomplete="off">
+        <div id="b_seiten">
+          <div class="zwei">
+            <div><label for="b_band_von">Erste Seite</label><input type="text" id="b_band_von" inputmode="numeric" autocomplete="off"></div>
+            <div><label for="b_band_bis">Letzte Seite</label><input type="text" id="b_band_bis" inputmode="numeric" autocomplete="off"></div>
+          </div>
+          <p class="klein">Seiten nur eintragen, wenn die Seitenzahlen über alle Bände durchlaufen (Band 2 beginnt z. B. mit S. 413). Beginnt jeder Band neu, leer lassen.</p>
+        </div>
+      </div>
+      <ul id="aendernHinweise"></ul>
+      <div class="knoepfe">
+        <button type="button" id="aendernSpeichern" class="haupt">Änderungen speichern</button>
+        <button type="button" id="aendernVerwerfen">Änderungen verwerfen</button>
+      </div>
+      <p id="aendernMeldung" role="status"></p>
+      <div class="knoepfe" id="loeschTeil"><button type="button" id="buchLoeschen" class="neben">Dieses Buch löschen</button></div>
+    </div>
+    <datalist id="orte"></datalist>
+  </section>
+  <section id="ivz" hidden>
+    <p id="ivzBuch" class="stand"></p>
+    <div id="ivzTeil" hidden>
+      <p class="klein" id="regHinweis">Jede Seite des Bibelstellenregisters einzeln und in der richtigen Reihenfolge fotografieren. Jede Seite ist eine Gemini-Anfrage; fehlt danach etwas, liest die App bis zu zweimal nach. Eine Seite kann Hunderte Stellen haben, das Lesen dauert dann länger.</p>
+      <p class="klein" id="verzHinweis">Jede Seite des Verzeichnisses einzeln und in der richtigen Reihenfolge fotografieren, die Seite mit der Überschrift zuerst. Jede Seite ist eine Gemini-Anfrage, dazu eine kurze zum Erkennen der Art; fehlt danach etwas, liest die App bis zu zweimal nach.</p>
+      <div id="verzTeil"><label for="verzArt">Was für ein Verzeichnis ist das?</label><select id="verzArt"></select>
+        <div id="verzNameTeil"><label for="verzName">Überschrift (wie gedruckt)</label><input type="text" id="verzName" autocomplete="off"></div></div>
+      <div id="regTeil"><label for="regTeilWahl">Wofür gelten die Seitenzahlen des Registers?</label><select id="regTeilWahl"></select>
+        <p class="klein" id="regBaende" hidden>Der Band steht mit Doppelpunkt vor den Seiten: „1: 45, 67f; 2: 12“. Laufen die Seitenzahlen über alle Bände durch, reicht die Seite; dafür muss bei jedem Band unter „Angaben ändern“ die erste und letzte Seite stehen.</p></div>
+      <p class="klein" id="ivzHinweis">Jede Seite des Verzeichnisses einzeln und in der richtigen Reihenfolge fotografieren. Jede Seite ist eine Gemini-Anfrage (kostenlos sind 20 am Tag); fehlt danach etwas, liest die App bis zu zweimal nach.</p>
+      <div class="knoepfe">
+        <button type="button" id="ivzKamera" class="haupt">Seite aufnehmen</button>
+        <button type="button" id="ivzGalerie">Aus Galerie</button>
+      </div>
+      <input type="file" id="ivzKameraDatei" accept="image/*" capture="environment" hidden>
+      <input type="file" id="ivzGalerieDatei" accept="image/*" multiple hidden>
+      <ul id="ivzFotos" class="fotos" aria-label="Aufgenommene Seiten"></ul>
+      <div class="knoepfe">
+        <button type="button" id="ivzAuslesen" class="haupt" hidden>Seiten auslesen</button>
+        <button type="button" id="ivzAbbrechen" hidden>Abbrechen</button>
+      </div>
+      <p id="ivzFotoMeldung" role="status"></p>
+      <div id="ivzPruef" hidden>
+        <p class="klein" id="regKorrektur">Eintrag antippen zum Korrigieren.</p>
+        <p class="klein" id="ivzKorrektur">Eintrag antippen zum Korrigieren. ◀ ▶ verschiebt die Ebene samt Unterpunkten.</p>
+        <p class="klein">▲ ▼ verschiebt eine ganze Seite. Muss sie mitten in einen Block: dort den Eintrag antippen, „Neue Seite ab hier“.</p>
+        <div id="ivzWarnung" class="warnung" hidden>
+          <span id="ivzWarnText"></span>
+          <button type="button" id="ivzNaechste">Nächste Stelle zeigen</button>
+        </div>
+        <div class="knoepfe"><button type="button" id="ivzThemen" hidden>Themen vorschlagen</button></div>
+        <div id="themenTeil" class="warnung" hidden>
+          <span id="themenText"></span>
+          <div class="knoepfe"><button type="button" id="themenAlle">Alle übernehmen</button><button type="button" id="themenKeine">Alle weglassen</button></div>
+        </div>
+        <ul id="ivzListe" class="liste"></ul>
+        <div class="knoepfe">
+          <button type="button" id="ivzFertig" class="haupt">Speichern, vollständig</button>
+          <button type="button" id="ivzZwischen">Zwischenspeichern, Seiten fehlen noch</button>
+        </div>
+        <p id="ivzMeldung" role="status"></p>
+      </div>
+    </div>
+    <div class="knoepfe"><button type="button" id="ivzVerwerfen" class="neben" hidden>Änderungen verwerfen</button></div>
+  </section>
+  <section id="einstellungen" hidden>
+    <p class="klein">Beide Schlüssel liegen nur in diesem Browser und werden nie angezeigt. Zum Ersetzen einfach neu eintragen.</p>
+
+    <h3>GitHub-Zugang (PAT)</h3>
+    <p id="patStand" class="stand"></p>
+    <label for="pat">Fine-grained PAT</label>
+    <input type="password" id="pat" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+    <label for="patAblauf">Läuft ab am</label>
+    <input type="date" id="patAblauf">
+    <button type="button" id="patLoeschen" class="neben">PAT löschen</button>
+
+    <h3>Gemini</h3>
+    <p id="geminiStand" class="stand"></p>
+    <p class="klein">Schlüssel holen: <a id="geminiLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a></p>
+    <label for="gemini">Gemini-Schlüssel</label>
+    <input type="password" id="gemini" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    <label for="modell">Modell</label>
+    <select id="modell"></select>
+    <button type="button" id="geminiLoeschen" class="neben">Gemini-Schlüssel löschen</button>
+
+    <div class="knoepfe">
+      <button type="button" id="speichern" class="haupt">Speichern und testen</button>
+    </div>
+    <p id="meldung" role="status"></p>
+    <ul id="testErgebnis" aria-live="polite"></ul>
+  </section>
+</main>
+<nav id="reiter" aria-label="Bereiche">
+  <button type="button" id="zuEinstellungen" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.2 5.2L10.5 2.3L13.5 2.3L13.8 5.2L15.5 5.9L17.8 4.1L19.9 6.2L18.1 8.5L18.8 10.2L21.7 10.5L21.7 13.5L18.8 13.8L18.1 15.5L19.9 17.8L17.8 19.9L15.5 18.1L13.8 18.8L13.5 21.7L10.5 21.7L10.2 18.8L8.5 18.1L6.2 19.9L4.1 17.8L5.9 15.5L5.2 13.8L2.3 13.5L2.3 10.5L5.2 10.2L5.9 8.5L4.1 6.2L6.2 4.1L8.5 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+  <button type="button" id="zuLeseliste" aria-label="Leseliste" title="Leseliste"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6.2" cy="14.5" r="4"/><circle cx="17.8" cy="14.5" r="4"/><path d="M10.2 14a1.9 1.9 0 0 1 3.6 0M2.2 14 4.6 6.5H6.5M21.8 14 19.4 6.5H17.5"/></svg></button>
+  <button type="button" id="zuSuche" aria-label="Suche" title="Suche"><svg class="gross" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.6 15.6 21.5 21.5"/></svg></button>
+  <button type="button" id="zuBuecher" aria-label="Bücher" title="Bücher"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h4.5v16H3zM7.5 7H12v13H7.5zM3 8h4.5M7.5 11H12M13.2 6.2l4.2-1.1 3.8 14-4.2 1.1zM14.2 10l4.2-1.1"/></svg></button>
+  <button type="button" id="zuErfassen" aria-label="Neues Buch" title="Neues Buch"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 11V3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21H12M4 18.5A2.5 2.5 0 0 1 6.5 16H12M18 14v7M14.5 17.5h7"/></svg></button>
+</nav>
+<button type="button" id="neueVersion" hidden>Neue Version – tippen zum Laden</button>
+<script src="ebook.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
